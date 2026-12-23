@@ -1,0 +1,43 @@
+name: Tests
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch:
+
+permissions: {contents: read}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  themes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.13"}
+      - name: mailcow's stylesheets, which the themes build on
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/mailcow/mailcow-dockerized.git "$RUNNER_TEMP/mailcow"
+          git -C "$RUNNER_TEMP/mailcow" sparse-checkout set data/web
+      - name: Settings, calendar, logo and themes
+        run: sh tests/demo.sh "$RUNNER_TEMP/mailcow/data/web" test
+      - name: All text can be read
+        run: python3 tests/contrast.py
+
+  scripts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - name: PHP syntax
+        run: git ls-files -z '*.php' | xargs -0 -n1 docker run --rm -v "$PWD:/r:ro" -w /r php:8.4-cli-alpine php -l
+      - name: Shell scripts
+        run: git grep -lE '^#!/bin/(ba)?sh' | xargs shellcheck -S warning
+      - name: Other add-ons keep their lines
+        run: python3 tests/test_override.py
+      - name: install.sh and uninstall.sh
+        run: sh tests/scripts.sh

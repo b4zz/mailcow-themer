@@ -1,0 +1,31 @@
+/* HTML mail is written for white paper and brings its own text colours, so it stays on white, also in the dark. Plain text
+   follows the theme. The same goes for what you write: it is read on white by somebody else. */
+html .mailer_htmlcontent{background:#fff;color:#222;color-scheme:light}
+html .mailer_htmlcontent a:not([style*="color"]){color:#1a56a8}
+html .ck.ck-content{background:#fff!important;color:#222;color-scheme:light}
+html[data-theme="dark"] .mailer_htmlcontent{padding:12px;border-radius:6px}
+/* The editor's own colours */
+:root:root{
+  --ck-color-base-background:var(--theme-surface);--ck-color-base-foreground:var(--theme-soft);--ck-color-base-border:var(--theme-line);--ck-color-base-text:var(--theme-text);--ck-color-text:var(--theme-text);
+  --ck-color-base-focus:var(--theme-mark);--ck-color-base-active:var(--theme-mark);--ck-color-focus-border:var(--theme-mark);--ck-color-base-action:var(--theme-accent);--ck-color-button-action-text:var(--theme-on-accent);
+  --ck-color-toolbar-background:var(--theme-surface);--ck-color-toolbar-border:var(--theme-line);--ck-color-button-default-hover-background:var(--theme-soft);--ck-color-button-default-active-background:var(--theme-picked);
+  --ck-color-button-on-background:var(--theme-picked);--ck-color-button-on-hover-background:var(--theme-picked);--ck-color-button-on-active-background:var(--theme-picked);--ck-color-button-on-color:var(--theme-accent-ink);
+  --ck-color-list-background:var(--theme-surface);--ck-color-list-button-hover-background:var(--theme-soft);--ck-color-list-button-on-background:var(--theme-picked);--ck-color-list-button-on-background-focus:var(--theme-picked);--ck-color-list-button-on-text:var(--theme-accent-ink);
+  --ck-color-input-background:var(--theme-surface);--ck-color-input-border:var(--theme-field);--ck-color-input-text:var(--theme-text);--ck-color-labeled-field-label-background:var(--theme-surface);--ck-color-dialog-background:var(--theme-surface);--ck-color-dialog-form-header-border:var(--theme-line);--ck-color-panel-background:var(--theme-surface);--ck-color-panel-border:var(--theme-line)}
+:root{accent-color:var(--theme-mark)}
+:where(a){color:var(--theme-link)}
+/* Colours that SOGo's templates write onto the element itself (md-colors) */
+[md-colors*="ackground: 'default-background-300'"],[md-colors*="backgroundColor: 'default-background-300'"],[md-colors*="backgroundColor: 'default-background-200'"]{background:var(--theme-bg)!important;color:var(--theme-text)!important}
+[md-colors*="backgroundColor: 'background-500'"]{background:var(--theme-nav-hover)!important;color:var(--theme-nav-text)!important}
+[md-colors*="backgroundColor: 'accent-600'"]{background:var(--theme-accent)!important;color:var(--theme-on-accent)!important}
+[md-colors*="color: 'default-background-"]{color:var(--theme-muted)!important}
+[md-colors*="color: 'default-background-700'"]{color:var(--theme-text)!important}
+[md-colors*="color: 'accent-600'"],[md-colors*="color: 'default-primary-"]{color:var(--theme-accent-ink)!important}
+/* Text that takes its colour from the page around it */
+html body,html md-sidenav,html .sg-calendar-list-item{color:var(--theme-text)}
+html .hours .hour{color:var(--theme-muted)}
+/* Form fields inside a coloured top bar, and the large faint picture there */
+html md-toolbar:not(.md-hue-1):not(.md-menu-toolbar) :is(label,.pseudo-input-label,.button-label){color:var(--theme-nav-muted)}
+html md-toolbar .sg-icon-toolbar-bg{color:var(--theme-nav-text)}
+/* Paper is white, also when the screen is dark. */
+@media print{:root:root{--theme-bg:#fff;--theme-surface:#fff;--theme-soft:#fff;--theme-text:#111;--theme-muted:#444;--theme-line:#ccc;--theme-link:#1a56a8;--theme-accent-ink:#222}}

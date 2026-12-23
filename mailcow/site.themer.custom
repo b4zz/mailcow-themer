@@ -1,0 +1,96 @@
+# Themer (__BASE__). Included by mailcow's nginx inside each server block.
+# Removing this file and reloading nginx takes the page away; the chosen look stays until uninstall.sh.
+
+location = /themer { return 301 /themer/; }
+
+# The colours of the current look, for other pages on this server. No sign-in: mailcow's sign-in page shows them too.
+location = /themer/colours.css {
+    include /etc/nginx/fastcgi_params;
+    fastcgi_pass php-fpm-mailcow:9002;
+    fastcgi_param SCRIPT_FILENAME /themer/app/colours.php;
+    fastcgi_param DOCUMENT_ROOT   /web;
+    fastcgi_param REQUEST_METHOD  GET;
+    fastcgi_param CONTENT_LENGTH  "";
+    fastcgi_pass_request_body off;
+}
+# mailcow's logo in the colours of the theme
+location = /themer/logo {
+    include /etc/nginx/fastcgi_params;
+    fastcgi_pass php-fpm-mailcow:9002;
+    fastcgi_param SCRIPT_FILENAME /themer/app/logo.php;
+    fastcgi_param DOCUMENT_ROOT   /web;
+    fastcgi_param REQUEST_METHOD  GET;
+    fastcgi_param CONTENT_LENGTH  "";
+    fastcgi_pass_request_body off;
+}
+
+# The webmail. SOGo has its colours in a stylesheet of their own; this serves it unchanged with the theme's colours after it (an
+# exact match wins over mailcow's WebServerResources location).
+location = /SOGo.woa/WebServerResources/css/theme-default.css {
+    alias /usr/local/lib/GNUstep/SOGo/WebServerResources/css/theme-default.css;
+    add_after_body /_themer_webmail;
+    addition_types text/css;
+    etag off;
+    if_modified_since off;
+    add_header Cache-Control no-cache always;
+}
+location = /_themer_webmail {
+    internal;
+    include /etc/nginx/fastcgi_params;
+    fastcgi_pass php-fpm-mailcow:9002;
+    fastcgi_param SCRIPT_FILENAME /themer/app/webmail.php;
+    fastcgi_param DOCUMENT_ROOT   /web;
+    fastcgi_param REQUEST_METHOD  GET;
+    fastcgi_param CONTENT_LENGTH  "";
+    fastcgi_pass_request_body off;
+}
+# Light or dark as chosen in mailcow, which SOGo does not know about: a few lines after the smallest script that every page of
+# SOGo loads. Without a choice the device decides.
+location = /SOGo.woa/WebServerResources/js/vendor/angular-cookies.min.js {
+    alias /usr/local/lib/GNUstep/SOGo/WebServerResources/js/vendor/angular-cookies.min.js;
+    add_after_body /_themer_webmail_mode;
+    addition_types application/javascript;
+    etag off;
+    if_modified_since off;
+    add_header Cache-Control no-cache always;
+}
+location = /_themer_webmail_mode {
+    internal;
+    default_type application/javascript;
+    return 200 '
+;(function () {
+  function mode() {
+    var m = null;
+    try { m = localStorage.getItem("mailcow_theme"); } catch (e) {}
+    if (m === "light" || m === "dark") document.documentElement.setAttribute("data-theme", m);
+    else document.documentElement.removeAttribute("data-theme");
+  }
+  mode();
+  addEventListener("storage", mode);
+  // On a phone the row of buttons over an open message is wider than the screen, and SOGo shrinks only the first one: the
+  // cross that leads back to the list. Here the cross keeps its size and the others share the rest.
+  var s = document.createElement("style"), row = ".sg-face > md-card > md-card-actions > ";
+  s.textContent = "@media (max-width: 599px) {" +
+    row + ".md-icon-button { flex: none !important; width: 44px !important; height: 44px !important; margin: 0 !important }" +
+    row + ".sg-icon-button, " + row + "md-menu { flex: 0 1 44px !important; min-width: 0 !important; margin: 0 !important }" +
+    row + "md-menu > .sg-icon-button { width: 100% !important; min-width: 0 !important; margin: 0 !important }" +
+    row + ".sg-icon-button, " + row + "md-menu > .sg-icon-button { padding-left: 0 !important; padding-right: 0 !important } }" +
+    "@media (max-width: 359px) { .sg-toolbar-group-last > .md-button { margin: 0 !important } }";
+  document.head.appendChild(s);
+})();
+';
+}
+
+# Everything else goes to one script in mailcow's php-fpm, which first checks for a signed-in administrator.
+location ^~ /themer/ {
+    client_max_body_size 64k;
+    include /etc/nginx/fastcgi_params;
+    fastcgi_pass php-fpm-mailcow:9002;
+    fastcgi_param SCRIPT_FILENAME /themer/app/app.php;
+    fastcgi_param DOCUMENT_ROOT   /web;
+    fastcgi_param HTTPS           on;
+    # Only a browser session counts, never an API key. mailcow's session code treats a request with a content type as one
+    # of its own forms, so the type is left out; app.php checks the token of the session itself.
+    fastcgi_param HTTP_X_API_KEY  "";
+    fastcgi_param CONTENT_TYPE    "";
+}

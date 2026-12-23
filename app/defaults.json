@@ -1,0 +1,21 @@
+{
+ "calendar": false,
+ "timezone": "",
+ "every": "day",
+ "everyday": {"kind": "standard"},
+ "groups": [
+  {"id": "winter", "name": "Winter", "themes": ["snowday", "frost", "winterpost"]},
+  {"id": "newyear", "name": "New Year", "themes": ["midnight", "confetti"]},
+  {"id": "summer", "name": "Summer", "themes": ["meadow", "reef", "coast"]},
+  {"id": "calm", "name": "Calm", "themes": ["fold", "fern", "slate", "airmail"]},
+  {"id": "colourful", "name": "Colourful", "themes": ["moo", "aurora", "coral", "terminal"]}
+ ],
+ "backgrounds": {},
+ "events": [
+  {"id": "winter", "name": "Winter", "on": true, "type": "yearly", "from": "12-01", "to": "02-29", "show": {"kind": "group", "group": "winter"}},
+  {"id": "christmas", "name": "Christmas", "on": true, "type": "yearly", "from": "12-20", "to": "12-26", "show": {"kind": "theme", "theme": "winterpost", "background": "any"}},
+  {"id": "newyear", "name": "New Year", "on": true, "type": "yearly", "from": "12-30", "to": "01-02", "show": {"kind": "group", "group": "newyear"}},
+  {"id": "easter", "name": "Easter", "on": true, "type": "easter", "before": 3, "after": 1, "show": {"kind": "theme", "theme": "meadow", "background": "any"}},
+  {"id": "summer", "name": "Summer", "on": true, "type": "yearly", "from": "06-01", "to": "08-31", "show": {"kind": "group", "group": "summer"}}
+ ]
+}

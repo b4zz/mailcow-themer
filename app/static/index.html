@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Themer</title>
+<link rel="icon" href="/themer/icon.svg"><script src="/themer/theme.js"></script><link rel="stylesheet" href="/themer/app.css"></head>
+<body>
+<header><span class="brand"><img src="/themer/icon.svg" alt="" width="34" height="34">Themer</span>
+<nav aria-label="Parts of this page"><a href="#now">Now</a><a href="#calendar">Calendar</a><a href="#groups">Groups</a><a href="#themes">Themes</a></nav>
+<a class="back" href="/admin/dashboard">Back to mailcow</a></header>
+<main id="main"><p class="muted">Loading…</p></main>
+<div id="bar" class="bar" hidden><div><b id="bar-text" role="status">You have changes that are not saved.</b><button type="button" id="undo">Discard</button><button type="button" id="save" class="go">Save</button></div></div>
+<dialog id="preview" aria-labelledby="preview-title"><div class="peek-head"><h2 id="preview-title">Preview</h2><div id="preview-tools" class="row"></div><button type="button" class="btn plain" id="preview-close">Close</button></div><div class="stage" id="stage"></div></dialog>
+<script src="/themer/app.js"></script>
+</body></html>
