@@ -42,7 +42,7 @@ T['fern'] = dict(title='Fern', desc='Calm green with thin outlines', font='', si
  extra="""
 .navbar-light .navbar-nav a.nav-link:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 """, xdark="")
-T['slate'] = dict(title='Slate', desc='Dark top bar, system font and tighter tables, for managing many mailboxes', font='', size='10.5pt', wh=600, wb=500,
+T['slate'] = dict(title='Slate', desc='Dark top bar, system font and tighter tables, for managing many mailboxes; pale grey by day, near black by night', font='', size='10.5pt', wh=600, wb=500,
  fam="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", r='6px', rs='5px', rl='8px', pill='4px',
  light=dict(bg='#eceef1', surface='#ffffff', input='#ffffff', soft='#f3f4f6', soft_2='#e4e7ec', line='#d9dde3', field='#b8bec8', track='#dfe2e8',
   ink='#15181d', muted='#555d69', accent='#22272f', check='#22272f', accent_2='#3a424e', accent_ink='#15181d', on_accent='#ffffff', link='#1c5cab', link_hover='#123f78', focus='rgba(42,120,214,.4)',
@@ -59,9 +59,8 @@ T['slate'] = dict(title='Slate', desc='Dark top bar, system font and tighter tab
 .card-body { padding: 1rem; }
 @media (min-width: 992px) { .navbar > .container-fluid { min-height: 52px; } .navbar-nav .nav-link { height: 34px; } }
 .navbar .main-logo, .navbar .main-logo-dark { padding: 3px; }
-body:has(.login-card) { background-color: #1b1f26; }
-body:has(.login-card) .container > .row > div > p, body:has(.login-card) .container > .row > div > p a { color: #c3c9d3 !important; }
-""", xdark="body:has(.login-card) { background-color: #0a0b0d; }\n")
+.login-card { box-shadow: 0 16px 44px rgba(21,24,29,.18); }
+""", xdark="")
 
 # ---- five more, built from fewer colours ----
 KEYS = 'bg surface input soft soft_2 line field ink muted accent accent_2 accent_ink on_accent check link link_hover nav nav_ink nav_ink_on nav_hover nav_line'.split()
@@ -70,7 +69,8 @@ def mk(base, colours, **more):
 face = lambda t, fam, w, f: "@font-face { font-family: %s; font-weight: %s; font-display: swap; src: url('/css/themes/%s/%s') format('woff2'); }\n" % (fam, w, t, f)
 SLAB = lambda t: face(t, "'Roboto Slab'", 400, 'roboto-slab-v36-cyrillic_greek_latin-regular.woff2') + face(t, "'Roboto Slab'", '500 700', 'roboto-slab-v36-cyrillic_greek_latin-500.woff2')
 STRIPE = 'repeating-linear-gradient(-45deg, #c8323a 0 14px, #ffffff 14px 28px, #24509e 28px 42px, #ffffff 42px 56px)'
-GROUND = lambda g: "body:has(.login-card) { background: %s fixed; }\nbody:has(.login-card) .container > .row > div > p, body:has(.login-card) .container > .row > div > p a { color: #fff !important; }\n" % g
+GROUND = lambda g, text='#fff': "body:has(.login-card) { background: %s fixed; }\nbody:has(.login-card) .container > .row > div > p, body:has(.login-card) .container > .row > div > p a { color: %s !important; }\n" % (g, text)
+T['slate']['extra'] += GROUND('linear-gradient(160deg, #eef1f5, #cfd6df 60%, #b9c2ce)', '#3a424e'); T['slate']['xdark'] = GROUND('#0a0b0d', '#c3c9d3')
 T['airmail'] = dict(title='Airmail', desc='Letter paper, ink blue and the red and blue edge of an airmail envelope', font=SLAB('airmail'), size='10.5pt', wh=500, wb=400,
  fam="'Noto Sans', system-ui, sans-serif", r='4px', rs='3px', rl='4px', pill='3px',
  light=mk('light', '#f4f1e9 #fffdf8 #ffffff #f3eee2 #dde7f6 #e2dbcb #c4bba6 #1c2740 #5d6275 #24509e #1b3e7c #1b3e7c #ffffff #24509e #24509e #1b3e7c #fffdf8 #47506a #1b3e7c #f3eee2 #e2dbcb'),
@@ -81,34 +81,44 @@ h1, h2, h3, h4, h5, h6, legend, .modal-title, .card-header, .card-header:first-c
 .navbar.bg-light { border-bottom: 0; padding-bottom: 5px !important; background-image: %s !important; background-size: 100%% 5px !important; background-position: 0 100%% !important; background-repeat: no-repeat !important; }
 .card.login-card { border: 11px solid transparent !important; border-radius: 8px; background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, %s border-box; }
 """ % (STRIPE, STRIPE) + GROUND('linear-gradient(#1d4f91, #3f7fc4)'), xdark=GROUND('linear-gradient(#0b1830, #1d3a68)'))
-T['moo'] = dict(title='Moo', desc="mailcow's own yellow with black, white and a few cow spots", font='', size='10.5pt', wh=700, wb=400,
+def hide(spot, page, bar):
+    """A cow's hide, faint, behind the pages and in the top bar. The sign-in page has the real one, see drift.py."""
+    draw = lambda w, h, d, k: f"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='{w}' height='{h}'%3E%3Cpath fill='%23{spot}' fill-opacity='{k}' d='{d}'/%3E%3C/svg%3E\")"
+    big = 'M90 60c70-50 170-20 180 50s-60 80-90 130-120 30-140-30 0-110 50-150zM560 40c90-30 190 30 170 110s-110 50-160 80-120-20-110-90 40-80 100-100zM330 330c60-40 140-10 150 60s-40 130-110 130-120-50-110-110 30-50 70-80zM690 390c60-20 130 20 130 90s-60 120-120 110-90-60-80-120 20-60 70-80zM60 460c50-20 110 10 110 70s-50 90-100 80-80-50-70-90 20-45 60-60zM420 180c20-14 50-4 48 20s-26 34-46 28-24-34-2-48zM230 610c24-10 48 6 44 28s-34 30-50 16-14-36 6-44z'
+    low = 'M30 -12c40-16 92-8 98 18s-36 30-58 40-54-6-58-24 0-28 18-34zM210 34c26-14 66-8 74 14s-14 34-44 34-62-6-58-24 12-16 28-24zM340 -14c36-10 84 0 84 20s-34 22-54 32-48 0-50-18 2-28 20-34zM500 30c18-8 42 0 42 16s-20 24-38 20-26-26-4-36zM610 -10c30-10 78-4 80 18s-30 28-52 26-52-8-50-24 6-14 22-20zM735 40c24-10 56 0 56 18s-26 26-50 22-34-30-6-40z'
+    return f"body:not(:has(.login-card)) {{ background: {draw(900, 700, big, page)} center / 900px 700px fixed; background-color: var(--t-bg); }}\n.navbar.bg-light {{ background-image: {draw(840, 80, low, bar)}; background-size: 840px 80px; }}\n"
+T['moo'] = dict(title='Moo', desc='The hide of a cow: white with brown spots by day, dark with muted earthy spots by night', font='', size='10.5pt', wh=700, wb=400,
  fam="'Noto Sans', system-ui, sans-serif", r='14px', rs='10px', rl='20px', pill='99px',
- light=mk('light', '#f6f5f1 #ffffff #ffffff #f5f3ec #fdf0bd #e6e3d8 #c7c2b2 #1a1814 #615c50 #f7cf2e #e8bd0c #4d3a00 #1a1400 #8a6800 #745700 #4d3a00 #1a1814 #d8d3c5 #f7cf2e #34302a #1a1814'),
- dark=mk('dark', '#12110e #1c1a16 #161410 #28251f #453808 #35312a #524c40 #f4f1e8 #b3ad9e #f7cf2e #ffdf5e #ffe27a #1a1400 #9a7600 #f7cf2e #ffe27a #0b0a08 #c9c3b4 #f7cf2e #28251f #35312a'),
- extra=GROUND("""url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='700'%3E%3Cg fill='%23fff' fill-opacity='.07'%3E%3Cpath d='M90 60c70-50 170-20 180 50s-60 80-90 130-120 30-140-30 0-110 50-150zM560 40c90-30 190 30 170 110s-110 50-160 80-120-20-110-90 40-80 100-100zM330 330c60-40 140-10 150 60s-40 130-110 130-120-50-110-110 30-50 70-80zM690 390c60-20 130 20 130 90s-60 120-120 110-90-60-80-120 20-60 70-80zM60 460c50-20 110 10 110 70s-50 90-100 80-80-50-70-90 20-45 60-60z'/%3E%3C/g%3E%3C/svg%3E") center / 900px 700px, #1a1814"""), xdark="")
-T['terminal'] = dict(title='Terminal', desc='Green on black, monospace and square, like an old mail server console', font='', size='10pt', wh=700, wb=400,
+ light=mk('light', '#faf6f0 #ffffff #ffffff #f6efe7 #f0ddca #eadfd2 #cdbba8 #2a1a10 #665242 #7a4526 #5f341b #5f341b #ffffff #7a4526 #7a4526 #5f341b #ffffff #5a4637 #2a1a10 #f0e2d4 #7a4526'),
+ dark=mk('dark', '#16110e #211a16 #1a1411 #2d241e #4a3525 #3a2f27 #5a4a3e #f3ebe2 #b9a899 #e3b588 #f0cba6 #f2cda8 #2b1707 #a0673a #e3b588 #f2cda8 #1c1612 #cbbbad #ffffff #3a2e26 #5a4a3e'),
+ extra=hide('8a5230', '.1', '.16'), xdark=hide('a08a76', '.1', '.16'))
+# the holes along both edges of paper for a line printer
+HOLES = ''.join(f'radial-gradient(circle at 22px 18px, #9db59a 6px, transparent 7px) {x} 0 / 44px 36px repeat-y fixed, linear-gradient(#f8fbf5, #f8fbf5) {x} 0 / 44px 100% no-repeat fixed, ' for x in ('0', '100%'))
+T['terminal'] = dict(title='Terminal', desc='Monospace and square: green-striped printer paper by day, green on a black console by night', font='', size='10pt', wh=700, wb=400,
  fam="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace", r='0', rs='0', rl='0', pill='0',
- light=mk('light', '#eef2ec #fbfdfa #ffffff #e9efe6 #d3ead2 #cbd6c7 #9fb09a #10210f #4d5f4a #14611f #0c4515 #0c4515 #ffffff #14611f #14611f #0c4515 #0a120a #8fd694 #d5ffd3 #16301a #0a120a'),
+ light=mk('light', '#eef2ec #fbfdfa #ffffff #e9efe6 #d3ead2 #cbd6c7 #9fb09a #10210f #4d5f4a #14611f #0c4515 #0c4515 #ffffff #14611f #14611f #0c4515 #fbfdfa #3f5a40 #0c4515 #e0eddd #14611f'),
  dark=mk('dark', '#050805 #0a100a #060a06 #101b10 #12351a #1c301c #34553a #c9f5c6 #86b586 #4be36a #8cf79c #8cf79c #031a08 #1f8a37 #63e87e #a6fbb2 #050805 #86d690 #d5ffd3 #101b10 #1c301c'),
  extra="""
 .nav-tabs .nav-link.nav-link.active::before { content: "> "; white-space: pre; }
 .card-header > span::before { content: "$ "; color: var(--t-link); }
 .table > :not(caption) > * > * { padding: .5rem .5rem; }
-.card.login-card { border: 1px solid #4be36a !important; }
-""" + GROUND('repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.35) 2px 4px), radial-gradient(circle at 50% 45%, #0f3a1a, #030603 70%)'), xdark="")
-T['aurora'] = dict(title='Aurora', desc='Northern lights: violet and mint over a night sky', font=POP.replace('/fold/', '/aurora/'), size='10pt', wh=600, wb=500,
+.card.login-card { border: 1px solid var(--t-link) !important; }
+.card.login-card { box-shadow: 0 14px 36px rgba(16,33,15,.2); }
+""" + GROUND(HOLES + 'repeating-linear-gradient(#f8fbf5 0 36px, #d9ebd5 36px 72px)', '#10210f'),
+ xdark=GROUND('repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.35) 2px 4px), radial-gradient(circle at 50% 45%, #0f3a1a, #030603 70%)'))
+T['aurora'] = dict(title='Aurora', desc='Violet and mint: a pastel dawn by day, northern lights over a dark sky by night', font=POP.replace('/fold/', '/aurora/'), size='10pt', wh=600, wb=500,
  fam="Poppins, system-ui, sans-serif", r='14px', rs='10px', rl='18px', pill='99px',
  light=mk('light', '#f3f2fa #ffffff #ffffff #f2f0fb #e4defc #e2dff0 #c4bfdc #1b1735 #5f5a7d #5b3fd1 #4830ae #4028a3 #ffffff #5b3fd1 #5b3fd1 #4028a3 #ffffff #514b70 #1b1735 #f2f0fb #e2dff0'),
  dark=mk('dark', '#0b0d1f #141731 #0f1227 #1d2142 #2f2a68 #292d55 #434879 #ebeafc #a8a8cf #6fe3c1 #9df2d9 #a4f3dc #05261d #6d54e0 #8fe9cf #b6f6e4 #141731 #bab9dd #ffffff #1d2142 #292d55'),
  extra="""
 .navbar.bg-light { border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, #6fe3c1, #5b8dee, #a06bff) 1; }
 .btn-primary, .btn-primary:hover, .btn-success, .btn-success:not(.disabled):hover { border-color: transparent !important; }
-""" + GROUND('radial-gradient(ellipse 70% 45% at 25% 30%, #1fa98a99, transparent), radial-gradient(ellipse 70% 50% at 78% 35%, #7a4be099, transparent), linear-gradient(#0a0d24, #161a44)'), xdark="")
-T['coral'] = dict(title='Coral', desc='Warm coral and plum, soft and round', font='', size='10.5pt', wh=700, wb=500,
+""" + GROUND('#ece8fb', '#1b1735'), xdark=GROUND('#0a0d24'))
+T['coral'] = dict(title='Coral', desc='Soft and round: light peach and coral by day, plum with a warm glow by night', font='', size='10.5pt', wh=700, wb=500,
  fam="ui-rounded, 'SF Pro Rounded', 'Noto Sans', system-ui, sans-serif", r='16px', rs='12px', rl='22px', pill='99px',
  light=mk('light', '#fbf4f2 #ffffff #ffffff #faf0ed #fde0d8 #f0dfda #d9bfb8 #33161f #755862 #c23b3f #9e2b33 #8c2430 #ffffff #c23b3f #b0333a #8c2430 #ffffff #6b4b56 #33161f #faf0ed #f0dfda'),
  dark=mk('dark', '#1a0f15 #26171f #1e1219 #331f29 #54262f #42293a #64445a #fbeae6 #c9a8ae #ff9d8a #ffbbad #ffbfb2 #3a0d12 #c44a4d #ffac9b #ffcabf #26171f #d6b8bd #ffffff #331f29 #42293a'),
- extra=GROUND('radial-gradient(ellipse at 20% 100%, #ff8a66, transparent 60%), radial-gradient(ellipse at 90% 0, #7d2a6b, transparent 60%), linear-gradient(#7a2350, #b83a4c)'), xdark=GROUND('radial-gradient(ellipse at 20% 100%, #a8412f, transparent 60%), linear-gradient(#2a0f24, #5a1b33)'))
+ extra=GROUND('#ffe6dc', '#33161f'), xdark=GROUND('#2a0f24'))
 
 # ---- winter, see winter.py for the scenes ----
 import winter
