@@ -132,7 +132,7 @@ mailcow: *Let Themer decide* clears the theme in mailcow's own list.
 | `app/defaults.json` | The settings of a new installation |
 | `themes/tokens.py`, `base.css` | The colours, fonts and shapes of each theme, and the rules they share |
 | `themes/scenes.py`, `more.py` | Backgrounds that several themes use |
-| `themes/drift.py`, `winter.py`, `newyear.py`, `summer.py` | Backgrounds that belong to one theme |
+| `themes/drift.py`, `cowhide.py`, `winter.py`, `newyear.py`, `summer.py` | Backgrounds that belong to one theme |
 | `themes/build.py` | Puts it all together into the folders for mailcow |
 | `themes/sogo.py`, `sogo-own.css` | The colours for webmail, and special cases |
 | `mailcow/` | What `install.sh` puts into mailcow |

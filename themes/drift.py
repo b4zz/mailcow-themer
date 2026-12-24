@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
 """Moo, Aurora and Coral: the theme's own sign-in background, set in motion. CSS only."""
-from scenes import S, SIX
+import cowhide
+from scenes import S, SIX, svg
 B, A, CB, CA, RB, RA = SIX
 STILL = f"@media (prefers-reduced-motion: reduce) {{ {', '.join(SIX)} {{ animation-play-state: paused !important; }} }}\n"
 HEAD = f"\n/* the background in motion */\n{', '.join(SIX)} {{ content: \"\"; position: fixed; max-width: none; z-index: -1; pointer-events: none; }}\n{S} {{ overflow-x: hidden; }}\n"
-def moo():
-    """Cow spots: one solid colour, so spots that meet melt together. box-shadow copies each spot, and the copies change shape with it."""
-    k = 'var(--spot)'; o = HEAD + f":root {{ --hide: #fcf9f4; --spot: #7d4a2b; }}\n{S} {{ background: var(--hide); }}\n"
-    # text under the sign-in box lies on hide or spot, so it brings its own ground
+def moo(night):
+    """The hide of a cow. Each patch is a layer of its own that drifts, turns and stretches slowly, so the hide never looks the same twice."""
+    colour = '#4d3a2e' if night else '#8f5133'
+    patch = lambda w, h, d: svg(w, h, f"<path fill='{colour}' d='{d}'/>")
+    pic = ''.join(f"{l} {{ background: {patch(w, h, d)} 0 0 / 100% 100% no-repeat; }}\n" for l, (_, _, w, h, d) in zip(SIX, cowhide.PATCHES))
+    if night: return f"{S} {{ background: #17110d; }}\n" + pic
+    # --w: how wide a hide of 1600 x 1000 has to be to cover the screen
+    o = HEAD + f":root {{ --w: max(100vw, 160vh); }}\n{S} {{ background: #fdfaf5; }}\n" + pic
+    # text under the sign-in box lies on hide or patch, so it brings its own ground
     o += f"{S} .container > .row > div > p {{ width: fit-content; margin-inline: auto; padding: .15rem .8rem; color: var(--t-muted) !important; background: var(--t-surface); border-radius: var(--t-pill); }}\n{S} .container > .row > div > p a {{ color: var(--t-link) !important; }}\n"
     o += ".login-card { border: 0 !important; box-shadow: 0 18px 50px rgba(42,24,12,.32); }\n"
-    #        left top  size(vmax)        copies: x y (vmax) and growth                 seconds: shape, travel
-    L = [(B,  4,  6, 17, 12, ((46,14,1.5),(20,38,-2),(84,30,.5)), 7, 23), (A, 74, 4, 15, 18, ((-34,34,1),(-62,10,-3),(12,40,-1)), 9, 29), (CB, 22, 58, 20, 13, ((40,-20,-3),(58,8,1),(-24,-12,-2)), 8, 26),
-         (CA, 60, 66, 12, 15, ((22,-18,2),(-46,-34,-1),(-16,6,-3)), 6.5, 19), (RB, -4, 40, 13, 15, ((30,-24,-3),(70,16,-1.5),(98,-8,1)), 10, 31), (RA, 84, 44, 16, 11, ((-22,-30,-2.5),(-78,-4,1),(-50,22,-1)), 7.5, 21)]
-    for i,(l,x,y,w,h,sh,m,d) in enumerate(L):
-        o += f"{l} {{ left: {x}vw; top: {y}vh; width: {w}vmax; height: {h}vmax; background: {k}; box-shadow: {', '.join(f'{a}vmax {b}vmax 0 {g}vmax {k}' for a,b,g in sh)}; animation: d-shape-{i%3} {m}s ease-in-out infinite alternate, d-roam-{i%3} {d}s ease-in-out -{i*3}s infinite alternate{'-reverse' if i>2 else ''}; will-change: transform; }}\n"
-    R = [('62% 38% 45% 55% / 48% 60% 40% 52%','35% 65% 62% 38% / 62% 36% 64% 38%','54% 46% 30% 70% / 36% 58% 42% 64%'),('40% 60% 68% 32% / 58% 38% 62% 42%','66% 34% 40% 60% / 40% 66% 34% 60%','46% 54% 58% 42% / 66% 44% 56% 34%'),('70% 30% 52% 48% / 42% 54% 46% 58%','38% 62% 36% 64% / 60% 40% 60% 40%','58% 42% 66% 34% / 50% 64% 36% 50%')]
-    for i,r in enumerate(R): o += f"@keyframes d-shape-{i} {{ 0% {{ border-radius: {r[0]}; }} 50% {{ border-radius: {r[1]}; }} 100% {{ border-radius: {r[2]}; }} }}\n"
-    M = [('-5vmax, 3vmax','-14deg','7vmax, -5vmax','6deg','2vmax, 9vmax','19deg'),('6vmax, 5vmax','16deg','-6vmax, 8vmax','-4deg','-2vmax, -7vmax','-18deg'),('0, -8vmax','-20deg','9vmax, 2vmax','4deg','-7vmax, 6vmax','15deg')]
-    for i,m in enumerate(M): o += f"@keyframes d-roam-{i} {{ 0% {{ transform: translate({m[0]}) rotate({m[1]}); }} 50% {{ transform: translate({m[2]}) rotate({m[3]}); }} 100% {{ transform: translate({m[4]}) rotate({m[5]}); }} }}\n"
-    return o + STILL
+    part = lambda v: f"calc(var(--w) * {v / 1600:.4f})"
+    for i, (l, (x, y, w, h, _)) in enumerate(zip(SIX, cowhide.PATCHES)):
+        o += f"{l} {{ left: calc(50% + var(--w) * {(x - 800) / 1600:.4f}); top: calc(50% + var(--w) * {(y - 500) / 1600:.4f}); width: {part(w)}; height: {part(h)}; animation: d-roam-{i % 3} {(31, 26, 37, 29, 34, 23)[i]}s ease-in-out -{i * 5}s infinite alternate, d-stretch-{i % 2} {(19, 23, 17, 21, 25, 18)[i]}s ease-in-out -{i * 4}s infinite alternate; will-change: transform, scale; }}\n"
+    M = [((-3, 2, -5), (2, -2, 3), (4, 3, 8)), ((3, 3, 6), (-3, 1, -2), (-2, -3, -8)), ((0, -3, -6), (4, 1, 2), (-3, 3, 7))]
+    for i, m in enumerate(M): o += f"@keyframes d-roam-{i} {{ " + ' '.join(f"{j * 50}% {{ transform: translate({x}vmax, {y}vmax) rotate({r}deg); }}" for j, (x, y, r) in enumerate(m)) + " }\n"
+    return o + "@keyframes d-stretch-0 { from { scale: .93 1.08; } to { scale: 1.12 .95; } }\n@keyframes d-stretch-1 { from { scale: 1.1 .94; } to { scale: .95 1.1; } }\n" + STILL
 def glow(layers, ground):
     """Soft pools of light that wander, stretch and fade. Every layer is larger than the screen, so its edge never shows."""
     o = f"{S} {{ background: {ground} fixed; }}\n"
@@ -38,7 +40,7 @@ SKY = {'aurora': (('linear-gradient(#e3e0fb, #f6e6f3 55%, #fff0e2)', ('#7fe0c6c0
        'coral': (('linear-gradient(#ffeae1, #ffd9cc)', ('#ff9a7ed0','#f49ab4b0','#ffd194c0','#ffb49ec0')),
                  ('linear-gradient(#2a0f24, #5a1b33)', ('#a8412f','#5a1f5c','#c25a3c80','#7d2a4a90')))}
 def css(n, night):
-    if n == 'moo': return ':root { --hide: #17110d; --spot: #66554a; }\n' if night else moo()
+    if n == 'moo': return moo(night)
     where = [(38,24,34,38),(38,26,67,40),(30,12,48,34),(34,14,56,48)] if n == 'aurora' else [(38,38,31,72),(38,38,75,26),(22,22,56,64),(26,24,42,34)]
     ground, lights = SKY[n][night]
     # dark.css loads on top of theme.css, so by night only the colours change and the movement stays

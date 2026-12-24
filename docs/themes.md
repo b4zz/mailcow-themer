@@ -20,7 +20,7 @@
 | **Fern** | Calm green with thin outlines | Its own, still, and 25 others |
 | **Slate** | Dark top bar, system font and tighter tables, for managing many mailboxes; pale grey by day, near black by night | Its own, still, and 39 others |
 | **Airmail** | Letter paper, ink blue and the red and blue edge of an airmail envelope | Its own, still, and 24 others |
-| **Moo** | The hide of a cow: white with brown spots by day, dark with muted earthy spots by night | Its own, moving, and 17 others |
+| **Moo** | The hide of a cow: white with large chestnut patches by day, dark with muted earthy ones by night | Its own, moving, and 17 others |
 | **Terminal** | Monospace and square: green-striped printer paper by day, green on a black console by night | Its own, still, and 21 others |
 | **Aurora** | Violet and mint: a pastel dawn by day, northern lights over a dark sky by night | Its own, moving, and 29 others |
 | **Coral** | Soft and round: light peach and coral by day, plum with a warm glow by night | Its own, moving, and 25 others |

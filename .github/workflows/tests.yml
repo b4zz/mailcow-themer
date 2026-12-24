@@ -26,6 +26,8 @@ jobs:
         run: sh tests/demo.sh "$RUNNER_TEMP/mailcow/data/web" test
       - name: All text can be read
         run: python3 tests/contrast.py
+      - name: Older servers can build the themes too
+        run: docker run --rm -v "$PWD:/r:ro" python:3.9-alpine python -B /r/themes/build.py /tmp/looks
 
   scripts:
     runs-on: ubuntu-24.04

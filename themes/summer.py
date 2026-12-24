@@ -52,7 +52,8 @@ def bubbles():
     q = random.Random(8); return svg(640,760, ''.join(f"<circle cx='{x}' cy='{y}' r='{z}' fill='#fff' fill-opacity='.14' stroke='#fff' stroke-opacity='.75' stroke-width='1.500'/><path d='M{x-z*.5:.1f} {y-z*.2:.1f}A{z*.6:.1f} {z*.6:.1f} 0 0 1 {x-z*.05:.1f} {y-z*.6:.1f}' stroke='#fff' stroke-width='1.500' fill='none' stroke-linecap='round'/>" for x,y,z in ((q.randint(20,620),q.randint(20,740),q.choice((3,4,5,7,10,14))) for _ in range(30))))
 def shoal(night):
     P = ((120,90,1.1),(330,250,.8),(560,120,.9),(790,330,1.15),(1010,170,.75),(1230,290,.95)); K = (('#ff8a5c','#d94f4f'),('#ffd257','#ee8f2f'),('#ff6f91','#c23b6b'))
-    if night: return svg(1400,460, ''.join(f"<g transform='translate({x} {y}) scale({z})'>{jelly(('#ff9ad5','#8fd8ff','#ffc07a')[i%3]) + f'<g transform="translate(0 86) scale(.8)">{AIR}</g>'.replace(chr(34),chr(39)) if i%2==0 else fish('#8a6be0','#5b45ad')}</g>" for i,(x,y,z) in enumerate(P)))
+    carried = f"<g transform='translate(0 86) scale(.8)'>{AIR}</g>"
+    if night: return svg(1400,460, ''.join(f"<g transform='translate({x} {y}) scale({z})'>{jelly(('#ff9ad5','#8fd8ff','#ffc07a')[i%3]) + carried if i%2==0 else fish('#8a6be0','#5b45ad')}</g>" for i,(x,y,z) in enumerate(P)))
     return svg(1400,460, ''.join(f"<g transform='translate({x} {y}) scale({z})'>{fish(*K[i%3], letter=i%3!=1)}</g>" for i,(x,y,z) in enumerate(P)))
 # ---------- landscapes, 1600 x 520, the sign-in box hides about x 530-1070 ----------
 def meadow(night):
