@@ -81,17 +81,15 @@ h1, h2, h3, h4, h5, h6, legend, .modal-title, .card-header, .card-header:first-c
 .navbar.bg-light { border-bottom: 0; padding-bottom: 5px !important; background-image: %s !important; background-size: 100%% 5px !important; background-position: 0 100%% !important; background-repeat: no-repeat !important; }
 .card.login-card { border: 11px solid transparent !important; border-radius: 8px; background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, %s border-box; }
 """ % (STRIPE, STRIPE) + GROUND('linear-gradient(#1d4f91, #3f7fc4)'), xdark=GROUND('linear-gradient(#0b1830, #1d3a68)'))
+import cowhide
 def hide(spot, page, bar):
-    """A cow's hide, faint, behind the pages and in the top bar. The sign-in page has the real one, see drift.py."""
-    draw = lambda w, h, d, k: f"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='{w}' height='{h}'%3E%3Cpath fill='%23{spot}' fill-opacity='{k}' d='{d}'/%3E%3C/svg%3E\")"
-    big = 'M90 60c70-50 170-20 180 50s-60 80-90 130-120 30-140-30 0-110 50-150zM560 40c90-30 190 30 170 110s-110 50-160 80-120-20-110-90 40-80 100-100zM330 330c60-40 140-10 150 60s-40 130-110 130-120-50-110-110 30-50 70-80zM690 390c60-20 130 20 130 90s-60 120-120 110-90-60-80-120 20-60 70-80zM60 460c50-20 110 10 110 70s-50 90-100 80-80-50-70-90 20-45 60-60zM420 180c20-14 50-4 48 20s-26 34-46 28-24-34-2-48zM230 610c24-10 48 6 44 28s-34 30-50 16-14-36 6-44z'
-    low = 'M30 -12c40-16 92-8 98 18s-36 30-58 40-54-6-58-24 0-28 18-34zM210 34c26-14 66-8 74 14s-14 34-44 34-62-6-58-24 12-16 28-24zM340 -14c36-10 84 0 84 20s-34 22-54 32-48 0-50-18 2-28 20-34zM500 30c18-8 42 0 42 16s-20 24-38 20-26-26-4-36zM610 -10c30-10 78-4 80 18s-30 28-52 26-52-8-50-24 6-14 22-20zM735 40c24-10 56 0 56 18s-26 26-50 22-34-30-6-40z'
-    return f"body:not(:has(.login-card)) {{ background: {draw(900, 700, big, page)} center / 900px 700px fixed; background-color: var(--t-bg); }}\n.navbar.bg-light {{ background-image: {draw(840, 80, low, bar)}; background-size: 840px 80px; }}\n"
-T['moo'] = dict(title='Moo', desc='The hide of a cow: white with brown spots by day, dark with muted earthy spots by night', font='', size='10.5pt', wh=700, wb=400,
+    """The hide, faint, behind the pages and in the top bar. The sign-in page has the real one, see drift.py."""
+    return f"body:not(:has(.login-card)) {{ background: {cowhide.drawing(spot, page)} center / cover fixed; background-color: var(--t-bg); }}\n.navbar.bg-light {{ background-image: {cowhide.drawing(spot, bar)}; background-position: top; background-size: cover; }}\n"
+T['moo'] = dict(title='Moo', desc='The hide of a cow: white with large chestnut patches by day, dark with muted earthy ones by night', font='', size='10.5pt', wh=700, wb=400,
  fam="'Noto Sans', system-ui, sans-serif", r='14px', rs='10px', rl='20px', pill='99px',
  light=mk('light', '#faf6f0 #ffffff #ffffff #f6efe7 #f0ddca #eadfd2 #cdbba8 #2a1a10 #665242 #7a4526 #5f341b #5f341b #ffffff #7a4526 #7a4526 #5f341b #ffffff #5a4637 #2a1a10 #f0e2d4 #7a4526'),
  dark=mk('dark', '#16110e #211a16 #1a1411 #2d241e #4a3525 #3a2f27 #5a4a3e #f3ebe2 #b9a899 #e3b588 #f0cba6 #f2cda8 #2b1707 #a0673a #e3b588 #f2cda8 #1c1612 #cbbbad #ffffff #3a2e26 #5a4a3e'),
- extra=hide('8a5230', '.1', '.16'), xdark=hide('a08a76', '.1', '.16'))
+ extra=hide('#8f5133', '.1', '.13'), xdark=hide('#a08a76', '.1', '.13'))
 # the holes along both edges of paper for a line printer
 HOLES = ''.join(f'radial-gradient(circle at 22px 18px, #9db59a 6px, transparent 7px) {x} 0 / 44px 36px repeat-y fixed, linear-gradient(#f8fbf5, #f8fbf5) {x} 0 / 44px 100% no-repeat fixed, ' for x in ('0', '100%'))
 T['terminal'] = dict(title='Terminal', desc='Monospace and square: green-striped printer paper by day, green on a black console by night', font='', size='10pt', wh=700, wb=400,
