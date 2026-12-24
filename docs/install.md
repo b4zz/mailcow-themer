@@ -14,7 +14,7 @@
 ## Requirements
 
 - mailcow-dockerized 2026-10 or newer, the first version with theme folders
-- Python 3 on the host, Docker with the compose plugin, and root access
+- Python 3.9 or newer on the host, Docker with the compose plugin, and root access
 - A folder for Themer whose path has no spaces or special characters
 
 Webmail is optional. If SOGo is switched off in `mailcow.conf` (`SKIP_SOGO=y`), that part is left out.

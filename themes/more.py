@@ -232,7 +232,8 @@ def skyline(c):
     at = 'left: 0; right: 0; bottom: 17vh; height: max(34vh, 22.5vw);'; img = lambda i: svg(W,360,f"<path fill='{(c[0],c[1],c[2])[i]}' fill-opacity='.8' d='{T[i]}'/>")
     o = f"{L[0]} {{ left: 0; right: 0; bottom: 17vh; height: 60vh; background: radial-gradient(70% 100% at 50% 100%, {c[1]}4d, {c[1]}00); }}\n" + still(1, svg(W,360,S), '50% 100%', 'cover', at)
     for i in range(3): o += still(i+2, img(i), '50% 100%', 'cover', at) + pulse(i+2, 6+i*2, .45, 1, -i*3)
-    return o + f"{L[5]} {{ left: 0; right: 0; bottom: 0; height: 17vh; background: {svg(W,360,''.join(f"<path fill='{c[i]}' fill-opacity='.3' d='{T[i]}'/>" for i in range(3)))} 50% 0 / cover no-repeat, linear-gradient(#0008, #0003); transform: scaleY(-1); -webkit-mask: linear-gradient(#0000, #000); mask: linear-gradient(#0000, #000); }}\n"
+    mirrored = svg(W,360,''.join(f"<path fill='{c[i]}' fill-opacity='.3' d='{T[i]}'/>" for i in range(3)))
+    return o + f"{L[5]} {{ left: 0; right: 0; bottom: 0; height: 17vh; background: {mirrored} 50% 0 / cover no-repeat, linear-gradient(#0008, #0003); transform: scaleY(-1); -webkit-mask: linear-gradient(#0000, #000); mask: linear-gradient(#0000, #000); }}\n"
 @bg('embers', 'Embers', 'Moments', 'midnight coral moo')
 def embers(c):
     k = ('#ffb469','#ff8f4a','#ffd9a0'); lay = lambda i, img, w, h, s, x: scroll(i, img, w, h, 0, -1, s, f'left: -60px; right: -60px; top: -40px; bottom: {-h}px;') + f"{L[i]} {{ animation: m-{i} {s}s linear infinite, n-{i} {s/6:.1f}s ease-in-out infinite alternate; }}\n@keyframes n-{i} {{ from {{ translate: {-x}px 0; }} to {{ translate: {x}px 0; }} }}\n"
