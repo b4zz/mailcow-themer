@@ -6,13 +6,13 @@ R = pathlib.Path(__file__).parent.parent
 # ground light, ground dark, light colours, page text
 C = {'fold': ('radial-gradient(ellipse at 50% 50%, #2f63e0, #1b3a9e 55%, #11246b)', 'radial-gradient(ellipse at 50% 50%, #1c3a8f, #0d1a45 55%, #080f28)', ('#ffffff','#8ec5ff','#5ff0ff')),
      'fern': ('radial-gradient(ellipse at 50% 50%, #11806a, #07493b 55%, #042b23)', 'radial-gradient(ellipse at 50% 50%, #0b4e40, #062b23 55%, #031612)', ('#ffffff','#8fe0c8','#d6ff9e')),
-     'slate': ('radial-gradient(ellipse at 50% 50%, #38414f, #1b1f26 55%, #0f1115)', 'radial-gradient(ellipse at 50% 50%, #20262f, #0d0f12 55%, #050607)', ('#ffffff','#9cc4ff','#ffc48a'))}
+     'slate': ('radial-gradient(ellipse at 50% 50%, #6f7f96, #48556a 55%, #2d3748)', 'radial-gradient(ellipse at 50% 50%, #20262f, #0d0f12 55%, #050607)', ('#ffffff','#9cc4ff','#ffc48a'))}
 RG = lambda a,b,c: f'radial-gradient(ellipse at 50% 50%, {a}, {b} 55%, {c})'
 C |= {'airmail': (RG('#4a90d9','#2262a8','#143f75'), RG('#234a80','#10264a','#081429'), ('#ffffff','#bfe0ff','#ff9c94')),
-     'moo': (RG('#3d382c','#1f1c16','#100e0a'), RG('#2a261c','#14120d','#080705'), ('#ffffff','#f7cf2e','#ffe99a')),
-     'terminal': (RG('#0f3a1a','#061509','#020402'), RG('#0a2711','#040d06','#010201'), ('#eaffea','#4be36a','#b4ff7a')),
-     'aurora': (RG('#3b3a94','#191c55','#0a0d2a'), RG('#24246a','#10123a','#06081c'), ('#ffffff','#6fe3c1','#c39bff')),
-     'coral': (RG('#d4544f','#8a2a4c','#4a1538'), RG('#7c2b3d','#3f1430','#1e0a1a'), ('#ffffff','#ffc0a8','#ffe08f'))}
+     'moo': (RG('#7d4c2e','#4c2c1a','#29170d'), RG('#3f2c20','#1f150f','#0d0906'), ('#ffffff','#f0bd8c','#f9e2c6')),
+     'terminal': (RG('#2c8746','#1a5a2e','#0d3519'), RG('#0a2711','#040d06','#010201'), ('#eaffea','#4be36a','#b4ff7a')),
+     'aurora': (RG('#7a72d8','#4b449f','#2a2766'), RG('#24246a','#10123a','#06081c'), ('#ffffff','#6fe3c1','#c39bff')),
+     'coral': (RG('#ea7466','#b04358','#74294d'), RG('#7c2b3d','#3f1430','#1e0a1a'), ('#ffffff','#ffc0a8','#ffe08f'))}
 C |= {'midnight': (RG('#3a4a9e','#182253','#0a0f2a'), RG('#26326f','#0f1638','#060918'), ('#fff6dc','#ffd56b','#ff9fb2')),
      'confetti': (RG('#c2447e','#7a2560','#3d1240'), RG('#6d2856','#331538','#170a1e'), ('#ffffff','#ffd98a','#8fe3dc'))}
 ENV = lambda k,f='.3': f"<rect x='-24' y='-16' width='48' height='32' rx='4' fill='{k}' fill-opacity='{f}' stroke='#fff' stroke-width='1.6'/><path d='M-23 -13L0 5L23 -13' fill='none' stroke='#fff' stroke-width='1.6'/>"
